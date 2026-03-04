@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="Salon-Booking-System" />
+        <module name="gateway-service" />
+        <module name="eureka-servcer" />
+      </profile>
+      <profile name="Annotation profile for salon-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
+        </processorPath>
+        <module name="salon-service" />
+        <module name="category-service" />
+        <module name="payment-services" />
+        <module name="service-offering" />
+        <module name="booking-service" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="Salon-Booking-System" options="-parameters" />
+      <module name="booking-service" options="-parameters" />
+      <module name="category-service" options="-parameters" />
+      <module name="eureka-servcer" options="-parameters" />
+      <module name="gateway-service" options="-parameters" />
+      <module name="payment-services" options="-parameters" />
+      <module name="salon-service" options="-parameters" />
+      <module name="service-offering" options="-parameters" />
+    </option>
+  </component>
+</project>
