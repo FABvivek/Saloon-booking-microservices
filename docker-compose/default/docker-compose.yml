@@ -1,0 +1,333 @@
+services:
+
+  userdb:
+    image: mysql
+    container_name: userdb
+    ports:
+        - "3301:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: User_db
+    networks:
+      - vivek
+
+  bookingdb:
+    image: mysql
+    container_name: bookingdb
+    ports:
+      - "3302:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: booking_db
+    networks:
+      - vivek
+
+  categorydb:
+    image: mysql
+    container_name: categorydb
+    ports:
+      - "3303:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: category_db
+    networks:
+      - vivek
+
+  paymentdb:
+    image: mysql
+    container_name: paymentdb
+    ports:
+      - "3304:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: payment_db
+    networks:
+      - vivek
+
+  salondb:
+    image: mysql
+    container_name: salondb
+    ports:
+      - "3305:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: salon_db
+    networks:
+      - vivek
+
+  service-offeringdb:
+    image: mysql
+    container_name: service-offeringdb
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: services_db
+    networks:
+      - vivek
+
+  eurekaserver:
+    image: v1v3k6987/eureka-server:v1
+    ports:
+      - "8070:8070"
+    healthcheck:
+      test: ["CMD-SHELL","curl --fail --silent eurekaserver:8070/actuator/health/readiness | grep UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: eurekaserver
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+
+  user:
+    image: v1v3k6987/salon-user:v1
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: "curl --fail --silent user:8081/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: user
+    depends_on:
+      userdb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: user-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://userdb:3306/User_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: user
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+  booking:
+    image: v1v3k6987/booking-service:v1
+    ports:
+      - "8086:8086"
+    healthcheck:
+      test: "curl --fail --silent booking:8086/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: booking
+    depends_on:
+      bookingdb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: booking-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://bookingdb:3306/booking_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: booking
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+  category:
+    image: v1v3k6987/category-service:v1
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: "curl --fail --silent category:8085/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: category
+    depends_on:
+      categorydb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: category-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://categorydb:3306/category_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: category
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+  payment:
+    image: v1v3k6987/payment-service:v1
+    ports:
+      - "8084:8084"
+    healthcheck:
+      test: "curl --fail --silent payment:8084/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: payment
+    depends_on:
+      paymentdb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: payment-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://paymentdb:3306/payment_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: payment
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+  salon:
+    image: v1v3k6987/salon-service:v1
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: "curl --fail --silent salon:8083/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: salon
+    depends_on:
+      salondb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: salon-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://salondb:3306/salon_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: salon
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+  service-offering:
+    image: v1v3k6987/salon-offering:v1
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: "curl --fail --silent service-offering:8082/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: service-offering
+    depends_on:
+      service-offeringdb:
+        condition: service_healthy
+
+    environment:
+      SPRING_APPLICATION_NAME: service-offering
+      SPRING_DATASOURCE_URL: jdbc:mysql://service-offeringdb:3306/services_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_INSTANCE_HOSTNAME: service-offering
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: false
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+
+  gatewayserver:
+    image: v1v3k6987/gateway-service:v1
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: "curl --fail --silent gatewayserver:8000/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    container_name: gatewayserver
+
+
+    environment:
+      SPRING_APPLICATION_NAME: gateway-service
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - vivek
+
+
+networks:
+    vivek:
+        driver: bridge

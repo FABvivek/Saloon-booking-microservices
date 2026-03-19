@@ -57,7 +57,7 @@ public class BookingController {
         return ResponseEntity.ok(getBookingDTOs(bookings));
 
     }
-    @GetMapping("/Salon")
+    @GetMapping("/salons")
     public ResponseEntity<Set<BookingDTO>> getBookingsBySalon(){
         List<Booking> bookings = bookingService.getBookingsBySalon(1L);
 
